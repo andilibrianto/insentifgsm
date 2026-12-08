@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kalkulator PWA insentif program 350 km: potongan 58,2% per perjalanan, sisa km, insentif km berlebih (jam reguler & jam sibuk), plus eToll, charging, dan uang saku.">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Insentif 350">
+<title>Kalkulator Insentif 350 KM</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --primary:#4f46e5; --primary-dark:#3730a3; --accent:#06b6d4;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#eef2f7;
+  --ok:#059669; --danger:#dc2626; --warn:#d97706;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html{font-size:16px}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.5;
+}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+@media (min-width:760px){ .app{max-width:640px} }
+
+/* ===== Header ===== */
+.app-header{
+  position:sticky;top:0;z-index:20;color:#fff;
+  background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#0ea5e9 100%);
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 2px 10px rgba(49,46,129,.35);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:36px;height:36px;flex:none}
+.brand h1{font-size:clamp(1.02rem,4.6vw,1.25rem);font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:.72rem;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-install{
+  flex:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
+  color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.8rem;cursor:pointer;
+}
+.btn-install:active{background:rgba(255,255,255,.3)}
+
+/* ===== Layout ===== */
+main{padding:16px 14px 10px}
+.panel{display:none}
+.panel.active{display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid var(--line)}
+.card h2{font-size:.95rem;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:18px;height:18px;color:var(--primary);flex:none}
+
+/* ===== Form ===== */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:.8rem;font-weight:700;color:#475569;margin-bottom:6px}
+input[type=text],input[type=datetime-local],select{
+  width:100%;height:48px;padding:0 14px;font-size:1.05rem;font-weight:600;
+  border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--ink);outline:none;
+  appearance:none;-webkit-appearance:none;min-width:0;
+}
+input[type=datetime-local]{font-size:.92rem;font-weight:700;padding:0 10px}
+input:focus,select:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>*{min-width:0}
+.check{display:flex;align-items:center;gap:9px;font-size:.87rem;font-weight:600;color:#475569;cursor:pointer}
+.check input{width:19px;height:19px;accent-color:var(--primary)}
+.hint{font-size:.74rem;color:var(--muted);margin-top:5px;line-height:1.45}
+
+/* ===== Buttons ===== */
+.btn{
+  width:100%;border:none;border-radius:12px;padding:14px 16px;font-size:.95rem;font-weight:800;
+  cursor:pointer;color:#fff;background:var(--primary);box-shadow:0 2px 6px rgba(79,70,229,.35);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{background:#fff;color:var(--primary);border:1.5px solid var(--primary);box-shadow:none}
+.btn.danger{background:#fff;color:var(--danger);border:1.5px solid #fca5a5;box-shadow:none}
+.btn.small{width:auto;padding:8px 14px;font-size:.8rem;border-radius:10px}
+.linkbtn{background:none;border:none;color:var(--primary);font-weight:700;font-size:.8rem;cursor:pointer;padding:0;text-decoration:underline}
+
+/* ===== Result ===== */
+.result-head{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.money-big{font-size:clamp(1.55rem,7vw,2.05rem);font-weight:800;letter-spacing:-.02em}
+.money-big.pot{color:var(--danger)}
+.money-big.net{color:var(--ok);font-size:clamp(1.3rem,6vw,1.7rem)}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.rrow:last-child{border-bottom:none}
+.rrow b{white-space:nowrap}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px;transition:width .35s}
+.progress-label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:#475569;margin-top:8px}
+
+/* ===== Chips & notes ===== */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-size:.74rem;font-weight:800}
+.chip.sibuk{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.chip.reguler{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.chip.ok{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.chip.wait{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+.chip.now{background:#ffe4e6;color:#9f1239;border:1px solid #fda4af}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid3>*{min-width:0}
+.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;font-size:.8rem;color:#1e40af;line-height:1.5;margin-top:10px}
+.note.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+
+/* ===== Tables ===== */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.simple{width:100%;border-collapse:collapse;font-size:.83rem}
+table.simple th,table.simple td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.simple th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f8fafc}
+table.simple td b{white-space:nowrap}
+
+/* ===== Trip list ===== */
+.trip{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;background:#fbfdff}
+.trip:last-child{margin-bottom:0}
+.trip-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip-top b{font-size:.86rem}
+.trip-sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+.trip-sub b{color:var(--ink)}
+.del{flex:none;background:#fee2e2;color:var(--danger);border:none;border-radius:8px;width:30px;height:30px;font-size:.95rem;font-weight:800;cursor:pointer}
+.del:active{background:#fecaca}
+.empty{font-size:.85rem;color:var(--muted);text-align:center;padding:16px 8px}
+
+/* ===== Summary ===== */
+.summary-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.insrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.insrow .inscalc{font-size:.8rem;color:var(--muted);flex:1;min-width:0}
+.insrow b{white-space:nowrap}
+.summary-row span:last-child{font-weight:700;white-space:nowrap}
+.summary-row .neg{color:var(--danger)} .summary-row .pos{color:var(--ok)}
+.summary-detail{font-size:.72rem;color:var(--muted);margin-top:2px}
+.big-receive{background:linear-gradient(135deg,#047857,#10b981);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;margin-top:12px;box-shadow:0 2px 8px rgba(5,150,105,.35)}
+.big-receive .result-head{color:#d1fae5}
+.big-receive .money-big{color:#fff}
+
+/* ===== Tabbar ===== */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#fff;
+  border-top:1px solid var(--line);
+  padding:6px max(8px, calc((100% - 640px) / 2)) calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -2px 10px rgba(15,23,42,.06);
+}
+.tabbar button{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;
+  font-size:.68rem;font-weight:700;color:var(--muted);padding:7px 0;border-radius:12px;cursor:pointer;font-family:inherit;
+}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.active{color:var(--primary);background:#eef2ff}
+
+/* ===== Toast ===== */
+#toast{
+  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:.85rem;font-weight:600;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:40;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.stat-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat-mini>div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center;min-width:0}
+.stat-mini .k{font-size:.66rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat-mini .v{font-size:.86rem;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-mini .v.neg{color:var(--danger)} .stat-mini .v.pos{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+        <path d="M4.5 14a7.5 7.5 0 1 1 15 0"/>
+        <path d="M12 14l3.5-3.5"/>
+        <circle cx="12" cy="14" r="1.6" fill="#fff"/>
+        <path d="M3 18h18"/>
+      </svg>
+      <div>
+        <h1>Kalkulator Insentif</h1>
+        <p>Program <span id="headTarget">350 km</span> • Potongan <span id="headPot">58,2%</span></p>
+      </div>
+    </div>
+    <button class="btn-install" id="btnInstall" hidden>📲 Pasang</button>
+  </header>
+
+  <main>
+    <!-- ============ TAB 1 : PERJALANAN ============ -->
+    <section id="tab-perjalanan" class="panel active" role="tabpanel" aria-label="Perjalanan">
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M7 17v1.5M17 17v1.5"/></svg>
+          Hitung Perjalanan
+          <span style="margin-left:auto"><button class="linkbtn" id="exBtn" type="button">Coba contoh</button></span>
+        </h2>
+        <div class="field">
+          <label for="inFare1">Harga perjalanan (Rp)</label>
+          <input type="text" id="inFare1" inputmode="numeric" autocomplete="off" placeholder="contoh: 930.000">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="inKm1">Jarak (km)</label>
+            <input type="text" id="inKm1" inputmode="decimal" autocomplete="off" placeholder="contoh: 180">
+          </div>
+          <div class="field">
+            <label for="inTime1">Jam mulai</label>
+            <input type="datetime-local" id="inTime1">
+          </div>
+        </div>
+        <div class="field">
+          <label for="selTipe1">Jenis order</label>
+          <select id="selTipe1">
+            <option value="normal">Order Normal</option>
+            <option value="now">Order Now</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Biaya operasional perjalanan (opsional)</label>
+          <div class="grid3">
+            <input type="text" id="inEtoll1" inputmode="numeric" autocomplete="off" placeholder="eToll">
+            <input type="text" id="inCharging1" inputmode="numeric" autocomplete="off" placeholder="Charging">
+            <input type="text" id="inKonsumsi1" inputmode="numeric" autocomplete="off" placeholder="Saku">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="inLibur1"> Hari libur nasional (jam sibuk ikut aturan weekend)</label>
+        <p class="hint">Jam mulai dipakai untuk menentukan kategori jam sibuk / jam reguler apabila jarak perjalanan melebihi target program.</p>
+        <div style="margin-top:14px"><button class="btn" id="btnAdd1" type="button">+ Tambahkan ke Program</button></div>
+      </div>
+
+      <div class="card" id="r1Card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h4"/></svg>
+          Hasil Perhitungan
+        </h2>
+        <div class="empty" id="r1Empty">Isi harga dan jarak perjalanan untuk melihat hasil hitung otomatis.</div>
+
+        <div id="r1Wrap" hidden>
+          <div class="result-head">Potongan / Modal (<span class="r1pct">58,2%</span>)</div>
+          <div class="money-big pot" id="r1Pot">—</div>
+          <div class="divider"></div>
+          <div class="rrow"><span>Harga kotor</span><b id="r1Gross">—</b></div>
+          <div class="rrow"><span>Penghasilan bersih perjalanan</span><b id="r1Net" style="color:var(--ok)">—</b></div>
+          <div class="rrow" id="r1BiayaRow" hidden><span>Biaya operasional perjalanan</span><b id="r1BiayaVal" style="color:var(--danger)">—</b></div>
+          <div class="rrow" id="r1NetAfterRow" hidden><span>Bersih setelah biaya</span><b id="r1NetAfterVal" style="color:var(--ok)">—</b></div>
+          <div id="r1NowNote" class="note warn" hidden><b>Order Now</b> — bersih perjalanan ini <b>tidak dihitung</b> ke Estimasi Diterima di tab Program, tetapi <b>potongan (modal) tetap dihitung</b> (km tetap dihitung untuk progres &amp; insentif).</div>
+          <div class="rrow" id="r1InsWrap" hidden><span>Estimasi insentif km berlebih <span id="r1InsDetail"></span></span><b id="r1InsVal" style="color:var(--ok)">—</b></div>
+          <div class="progress-label"><span id="r1Prog">—</span><span id="r1Sisa" style="text-align:right"></span></div>
+          <div class="bar"><div id="r1Bar"></div></div>
+          <div class="note warn" id="r1EstWrap" hidden>
+            Estimasi modal (potongan) untuk <b id="r1EstKm">—</b> km yang masih kurang ≈ <b id="r1EstVal">—</b><br>
+            <small>Asumsi harga per km perjalanan berikutnya sama dengan perjalanan ini.</small>
+          </div>
+          <div class="note">Modal di atas <b>hanyalah potongan <span class="r1pct">58,2%</span></b> — belum termasuk <b>eToll</b>, <b>charging car</b>, dan <b>uang saku (konsumsi)</b>. Isi ketiganya di kolom <b>Biaya operasional perjalanan</b> di atas; hasilnya muncul pada baris "Bersih setelah biaya".</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ TAB 2 : PROGRAM ============ -->
+    <section id="tab-program" class="panel" role="tabpanel" aria-label="Program">
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>
+          Progres Program
+          <span class="chip wait" id="pStatus" style="margin-left:auto">Belum tercapai</span>
+        </h2>
+        <div class="money-big" id="pKm">0 / 350 km</div>
+        <div class="bar"><div id="pBar"></div></div>
+        <div class="progress-label"><span>Target: <span class="pTarget">350 km</span></span><span id="pSisa">—</span></div>
+        <div class="stat-mini">
+          <div><div class="k">Kotor (Rp)</div><div class="v" id="sKotor">0</div></div>
+          <div><div class="k">Potongan (Rp)</div><div class="v neg" id="sPotongan">0</div></div>
+          <div><div class="k">Bersih (Rp)</div><div class="v pos" id="sBersih">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
+          Insentif KM Berlebih
+        </h2>
+        <div id="insWrap" hidden>
+          <div class="insrow">
+            <span class="chip sibuk">Jam sibuk</span>
+            <span class="inscalc" id="insSibukCalc">—</span>
+            <b id="insSibukVal">—</b>
+          </div>
+          <div class="insrow">
+            <span class="chip reguler">Jam reguler</span>
+            <span class="inscalc" id="insRegulerCalc">—</span>
+            <b id="insRegulerVal">—</b>
+          </div>
+          <div class="rrow" style="border-bottom:none"><span><b>Total insentif</b></span><b id="insTotal" style="color:var(--ok);font-size:1.05rem">—</b></div>
+        </div>
+        <div class="empty" id="insHint" hidden>Insentif mulai berlaku pada km ke-351. Masih kurang <span id="insHintText"></span> km untuk mulai mendapat insentif.</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Perjalanan
+        </h2>
+        <div class="field">
+          <label for="inFare2">Harga perjalanan (Rp)</label>
+          <input type="text" id="inFare2" inputmode="numeric" autocomplete="off" placeholder="contoh: 930.000">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="inKm2">Jarak (km)</label>
+            <input type="text" id="inKm2" inputmode="decimal" autocomplete="off" placeholder="contoh: 180">
+          </div>
+          <div class="field">
+            <label for="inTime2">Jam mulai</label>
+            <input type="datetime-local" id="inTime2">
+          </div>
+        </div>
+        <div class="field">
+          <label for="selTipe2">Jenis order</label>
+          <select id="selTipe2">
+            <option value="normal">Order Normal</option>
+            <option value="now">Order Now</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selCat2">Kategori jam (opsional)</label>
+          <select id="selCat2">
+            <option value="auto">Otomatis sesuai jam mulai</option>
+            <option value="sibuk">Paksa: jam sibuk</option>
+            <option value="reguler">Paksa: jam reguler</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="inLibur2"> Hari libur nasional</label>
+        <div class="field" style="margin-top:12px">
+          <label>Biaya operasional perjalanan (opsional)</label>
+          <div class="grid3">
+            <input type="text" id="inEtoll2" inputmode="numeric" autocomplete="off" placeholder="eToll">
+            <input type="text" id="inCharging2" inputmode="numeric" autocomplete="off" placeholder="Charging">
+            <input type="text" id="inKonsumsi2" inputmode="numeric" autocomplete="off" placeholder="Saku">
+          </div>
+        </div>
+        <div style="margin-top:14px"><button class="btn" id="btnAdd2" type="button">+ Simpan Perjalanan</button></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Daftar Perjalanan (<span id="tripCount">0</span>)
+          <span style="margin-left:auto"><button class="linkbtn" id="btnResetTrips" type="button" style="color:var(--danger)">Kosongkan</button></span>
+        </h2>
+        <div id="tripList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-5"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+          Ringkasan Akhir
+        </h2>
+        <div class="summary-row"><span>Penghasilan kotor</span><span id="gKotor">Rp 0</span></div>
+        <div class="summary-row"><span>Potongan <span class="gpct">58,2%</span> (modal)</span><span class="neg" id="gPotongan">- Rp 0</span></div>
+        <div class="summary-row"><span>Bersih perjalanan (Order Normal)</span><span id="gBersih">Rp 0</span></div>
+        <div class="summary-row" id="gNowRow" hidden><span>Bersih Order Now <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(tidak dihitung)</em></span><span style="color:var(--muted)" id="gBersihNow">Rp 0</span></div>
+        <div class="summary-row" id="gPotNowRow" hidden><span>Potongan Order Now <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(ikut dihitung)</em></span><span class="neg" id="gPotonganNow">- Rp 0</span></div>
+        <div class="summary-row"><span>Insentif km berlebih</span><span class="pos" id="gInsentif">+ Rp 0</span></div>
+        <div class="summary-row"><span>Biaya operasional</span><span class="neg" id="gBiaya">- Rp 0</span></div>
+        <div class="summary-detail" id="gBiayaDetail">eToll Rp 0 + Charging Rp 0 + Saku Rp 0</div>
+        <div class="big-receive">
+          <div class="result-head">Estimasi diterima</div>
+          <div class="money-big" id="gDiterima">Rp 0</div>
+          <div style="font-size:.72rem;margin-top:4px;opacity:.9">= bersih order normal + insentif − biaya operasional − potongan order now</div>
+        </div>
+        <div class="note">Biaya operasional (eToll, charging, uang saku) diisi <b>per perjalanan</b> pada form tambah perjalanan. Perjalanan bertipe <b>Order Now</b>: <b>bersih tidak dihitung</b> ke dalam Estimasi Diterima, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres &amp; insentif.</div>
+      </div>
+
+    </section>
+
+    <!-- ============ TAB 3 : KETENTUAN ============ -->
+    <section id="tab-ketentuan" class="panel" role="tabpanel" aria-label="Ketentuan">
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h12"/></svg>
+          Ketentuan Program
+        </h2>
+        <div class="table-scroll">
+          <table class="simple">
+            <tr><th>Jenis hari</th><th>Jam sibuk</th></tr>
+            <tr><td>Weekdays (Sen–Jum)</td><td><b>06.00 – 09.59</b> &amp; <b>16.00 – 19.59</b></td></tr>
+            <tr><td>Weekend / Libur</td><td><b>13.00 – 21.59</b></td></tr>
+          </table>
+        </div>
+        <div class="divider"></div>
+        <div class="rrow"><span>Target program</span><b id="ktTarget">350 km</b></div>
+        <div class="rrow"><span>Potongan per perjalanan (modal)</span><b id="ktPotongan">58,2%</b></div>
+        <div class="rrow"><span>Insentif km berlebih — jam reguler</span><b id="ktReguler">Rp 2.400/km</b></div>
+        <div class="rrow"><span>Insentif km berlebih — jam sibuk</span><b id="ktSibuk">Rp 4.700/km</b></div>
+        <div class="note">
+          <b>Cara kerja:</b>
+          <ol style="margin:6px 0 0 18px">
+            <li>Target program adalah <b><span class="ktTargetSpan">350 km</span></b>.</li>
+            <li>Setiap perjalanan dipotong <b><span class="ktPotonganSpan">58,2%</span></b> dari harga (potongan inilah yang disebut "modal").</li>
+            <li>Km ke-<b><span class="ktTargetPlus">351</span></b> dan seterusnya (melebihi target) dihitung sebagai <b>km insentif</b>: km pada jam reguler = <b><span class="ktRegulerSpan">Rp 2.400</span>/km</b>, km pada jam sibuk = <b><span class="ktSibukSpan">Rp 4.700</span>/km</b>.</li>
+            <li>Kategori jam diambil dari <b>jam mulai perjalanan</b> (bisa dipaksa lewat pilihan kategori).</li>
+            <li><b>Order Now</b>: bersih perjalanan <b>tidak dihitung</b> ke dalam <b>Estimasi Diterima</b>, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres program &amp; insentif. Biaya operasional diisi per perjalanan.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+          Pengaturan Program
+        </h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="setTarget">Target program (km)</label>
+            <input type="text" id="setTarget" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="setPotongan">Potongan (%)</label>
+            <input type="text" id="setPotongan" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="setTarifReguler">Tarif jam reguler (Rp/km)</label>
+            <input type="text" id="setTarifReguler" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="setTarifSibuk">Tarif jam sibuk (Rp/km)</label>
+            <input type="text" id="setTarifSibuk" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <button class="btn secondary" id="btnResetSet" type="button">Kembalikan ke Default (350 km • 58,2% • 2.400 • 4.700)</button>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 18h.01M8 21h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/></svg>
+          Pasang Aplikasi (PWA)
+        </h2>
+        <button class="btn" id="btnInstall2" type="button" hidden>📲 Pasang di Perangkat Ini</button>
+        <p class="hint" id="installHint">
+          <b>Android / Chrome:</b> buka menu ⋮ → "Install app" / "Tambahkan ke layar utama".<br>
+          <b>iPhone / Safari:</b> tekan tombol Bagikan → "Tambahkan ke Layar Utama".<br>
+          <b>Desktop:</b> ikon install di address bar browser.<br><br>
+          Catatan: pemasangan PWA butuh aplikasi dibuka lewat alamat <b>http(s)</b> (mis. localhost atau hosting). Jika file dibuka langsung dari storage, kalkulator tetap berfungsi normal, hanya tombol pasang yang tidak muncul.
+        </p>
+        <p class="hint" id="iosHint" hidden style="color:#92400e;font-weight:600">Terdeteksi iPhone/iPad: gunakan tombol Bagikan (Share) di Safari → "Tambahkan ke Layar Utama".</p>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Data
+        </h2>
+        <p class="hint" style="margin-bottom:10px">Semua data (perjalanan, biaya, pengaturan) tersimpan lokal di perangkat Anda dan tetap ada saat aplikasi ditutup / offline.</p>
+        <button class="btn danger" id="btnWipe" type="button">Hapus Semua Data</button>
+      </div>
+
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button data-tab="tab-perjalanan" class="active" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M7 17v1.5M17 17v1.5"/></svg>
+      Perjalanan
+    </button>
+    <button data-tab="tab-program" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>
+      Program
+    </button>
+    <button data-tab="tab-ketentuan" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h12"/></svg>
+      Ketentuan
+    </button>
+  </nav>
+
+  <div id="toast" role="status"></div>
+  <noscript><div style="padding:20px;text-align:center">Aplikasi ini membutuhkan JavaScript.</div></noscript>
+</div>
+
+<script>
+/*===CALC-START===*/
+"use strict";
+
+// ---- Konstanta default program ----
+var DEFAULTS = { target: 350, potongan: 58.2, tarifReguler: 2400, tarifSibuk: 4700 };
+
+// Jendela jam sibuk dalam menit: weekday 06.00-09.59 & 16.00-19.59, weekend/libur 13.00-21.59
+var WINDOWS = {
+  weekday: [[360, 599], [960, 1199]],
+  weekend: [[780, 1319]]
+};
+
+var nfID = (typeof Intl !== "undefined")
+  ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 })
+  : { format: function (n) { return String(Math.round(n)); } };
+var nfKm = (typeof Intl !== "undefined")
+  ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 })
+  : { format: function (n) { return String(n); } };
+var nfPct = (typeof Intl !== "undefined")
+  ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 })
+  : { format: function (n) { return String(n); } };
+
+function fmtRp(n) { return "Rp " + nfID.format(Math.round(n)); }
+function fmtKm(n) { return nfKm.format(n); }
+function fmtPct(p) { return nfPct.format(p) + "%"; }
+
+function parseDigits(s) {
+  var digits = String(s == null ? "" : s).replace(/[^\d]/g, "");
+  return digits ? parseInt(digits, 10) : 0;
+}
+
+// ---- Klasifikasi jam ----
+function isWeekendType(dateValue, holiday) {
+  if (holiday) return true;
+  if (!dateValue) return false;
+  var d = new Date(dateValue);
+  if (isNaN(d.getTime())) return false;
+  var day = d.getDay(); // 0 = Minggu, 6 = Sabtu
+  return day === 0 || day === 6;
+}
+
+function inWindow(minute, windows) {
+  for (var i = 0; i < windows.length; i++) {
+    if (minute >= windows[i][0] && minute <= windows[i][1]) return true;
+  }
+  return false;
+}
+
+// 'sibuk' | 'reguler' berdasarkan jam mulai perjalanan
+function classifyStart(dateValue, holiday) {
+  if (!dateValue) return "reguler";
+  var d = new Date(dateValue);
+  if (isNaN(d.getTime())) return "reguler";
+  var minute = d.getHours() * 60 + d.getMinutes();
+  var wins = isWeekendType(dateValue, holiday) ? WINDOWS.weekend : WINDOWS.weekday;
+  return inWindow(minute, wins) ? "sibuk" : "reguler";
+}
+
+// ---- Perhitungan inti ----
+function potonganOf(harga, pct) { return Math.round((harga || 0) * pct / 100); }
+function bersihOf(harga, pct) { return (harga || 0) - potonganOf(harga, pct); }
+
+// km perjalanan yang jatuh di atas target (menyeberang batas target dihitung proporsional)
+function insKmForTrip(startCum, endCum, target) {
+  var after = Math.max(0, endCum - target) - Math.max(0, startCum - target);
+  return Math.max(0, after);
+}
+
+// ---- Normalisasi data perjalanan (mendukung data lama tanpa field baru) ----
+function normalizeTrip(t) {
+  t = t || {};
+  return {
+    id: t.id,
+    harga: Number(t.harga) || 0,
+    km: Number(t.km) || 0,
+    waktu: t.waktu || "",
+    libur: !!t.libur,
+    cat: t.cat || "auto",
+    tipe: t.tipe === "now" ? "now" : "normal",
+    etoll: Number(t.etoll) || 0,
+    charging: Number(t.charging) || 0,
+    konsumsi: Number(t.konsumsi) || 0
+  };
+}
+
+function biayaOf(t) {
+  return (Number(t.etoll) || 0) + (Number(t.charging) || 0) + (Number(t.konsumsi) || 0);
+}
+
+// trips: tiap item boleh punya biaya per perjalanan (etoll/charging/konsumsi)
+// dan tipe order ("normal" | "now").
+// Estimasi diterima = bersih perjalanan Order Normal + insentif − total biaya operasional − potongan perjalanan Order Now.
+// Bersih perjalanan Order Now TIDAK dihitung, tetapi potongan (modal)-nya tetap dihitung.
+function computeProgram(trips, settings) {
+  var target = settings.target, pct = settings.potongan;
+  var sorted = trips.map(function (t, i) { return { t: normalizeTrip(t), i: i }; }).sort(function (a, b) {
+    var da = a.t.waktu ? new Date(a.t.waktu).getTime() : 0;
+    var db = b.t.waktu ? new Date(b.t.waktu).getTime() : 0;
+    if (da !== db) return da - db;
+    return a.i - b.i;
+  });
+  var cum = 0, kotor = 0, potongan = 0, insSibuk = 0, insReguler = 0;
+  var bersihNormal = 0, bersihOrderNow = 0, potonganOrderNow = 0;
+  var biayaEtoll = 0, biayaCharging = 0, biayaKonsumsi = 0;
+  var detail = sorted.map(function (entry) {
+    var t = entry.t;
+    var harga = t.harga;
+    var km = t.km;
+    var start = cum;
+    cum += km;
+    kotor += harga;
+    var pot = potonganOf(harga, pct);
+    potongan += pot;
+    var biayaT = biayaOf(t);
+    biayaEtoll += t.etoll;
+    biayaCharging += t.charging;
+    biayaKonsumsi += t.konsumsi;
+    if (t.tipe === "now") { bersihOrderNow += harga - pot; potonganOrderNow += pot; } else bersihNormal += harga - pot;
+    var insKm = insKmForTrip(start, cum, target);
+    var cat = null;
+    if (insKm > 0) {
+      cat = (t.cat && t.cat !== "auto") ? t.cat : classifyStart(t.waktu, t.libur);
+      if (cat === "sibuk") insSibuk += insKm; else insReguler += insKm;
+    }
+    return {
+      id: t.id, harga: harga, km: km, waktu: t.waktu, libur: t.libur, tipe: t.tipe,
+      pot: pot, bersih: harga - pot, biaya: biayaT, sisa: harga - pot - biayaT,
+      insKm: insKm, cat: cat
+    };
+  });
+  var insentif = insSibuk * settings.tarifSibuk + insReguler * settings.tarifReguler;
+  var biaya = biayaEtoll + biayaCharging + biayaKonsumsi;
+  return {
+    totalKm: cum,
+    sisaKm: Math.max(0, target - cum),
+    tercapai: cum >= target,
+    kotor: kotor,
+    potongan: potongan,
+    bersih: kotor - potongan,
+    bersihNormal: bersihNormal,
+    bersihOrderNow: bersihOrderNow,
+    potonganOrderNow: potonganOrderNow,
+    insSibuk: insSibuk,
+    insReguler: insReguler,
+    insentif: insentif,
+    biaya: biaya,
+    biayaEtoll: biayaEtoll,
+    biayaCharging: biayaCharging,
+    biayaKonsumsi: biayaKonsumsi,
+    diterima: bersihNormal + insentif - biaya - potonganOrderNow,
+    detail: detail
+  };
+}
+/*===CALC-END===*/
+
+if (typeof document !== "undefined") { (function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- penyimpanan ----------
+  var LS = { trips: "ki350.trips", settings: "ki350.settings" };
+  function loadJSON(k, fb) { try { var v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch (e) { return fb; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var trips = loadJSON(LS.trips, []);
+  if (!Array.isArray(trips)) trips = [];
+  trips = trips.map(normalizeTrip);
+  var settings = Object.assign({}, DEFAULTS, loadJSON(LS.settings, {}));
+  var t1 = { harga: 0, km: 0, waktu: "", libur: false, tipe: "normal", etoll: 0, charging: 0, konsumsi: 0 };
+  var t2 = { harga: 0, km: 0, waktu: "", libur: false, cat: "auto", tipe: "normal", etoll: 0, charging: 0, konsumsi: 0 };
+
+  // ---------- util ----------
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function dateToLocal(d) {
+    d.setSeconds(0, 0);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function fmtWaktu(w) {
+    if (!w) return "—";
+    var d = new Date(w);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+  function setCurrency(el, val) { el.value = val > 0 ? nfID.format(Math.round(val)) : ""; }
+
+  function attachCurrency(el, cb) {
+    el.addEventListener("input", function () {
+      var n = parseDigits(el.value);
+      el.value = n > 0 ? nfID.format(n) : "";
+      cb(n);
+      render();
+    });
+  }
+  function attachKm(el, cb) {
+    el.addEventListener("input", function () {
+      var clean = el.value.replace(/[^\d,]/g, "").replace(/,/g, ".");
+      var v = parseFloat(clean);
+      cb(isNaN(v) ? 0 : Math.max(0, v));
+      render();
+    });
+  }
+
+  // ---------- render: tab perjalanan ----------
+  function renderTab1() {
+    var harga = t1.harga, km = t1.km;
+    var target = settings.target, pct = settings.potongan;
+    var ready = harga > 0 && km > 0;
+    $("r1Empty").hidden = ready;
+    $("r1Wrap").hidden = !ready;
+    document.querySelectorAll(".r1pct").forEach(function (el) { el.textContent = fmtPct(pct); });
+    if (!ready) { $("r1Bar").style.width = "0%"; $("r1NowNote").hidden = true; return; }
+
+    var pot = potonganOf(harga, pct), bersih = harga - pot;
+    $("r1Pot").textContent = "- " + fmtRp(pot);
+    $("r1Gross").textContent = fmtRp(harga);
+    $("r1Net").textContent = fmtRp(bersih);
+
+    // biaya operasional perjalanan
+    var biayaT = biayaOf(t1);
+    $("r1BiayaRow").hidden = biayaT <= 0;
+    $("r1NetAfterRow").hidden = biayaT <= 0;
+    if (biayaT > 0) {
+      $("r1BiayaVal").textContent = "- " + fmtRp(biayaT);
+      $("r1NetAfterVal").textContent = fmtRp(bersih - biayaT);
+    }
+    $("r1NowNote").hidden = t1.tipe !== "now";
+
+    var sisa = Math.max(0, target - km);
+    $("r1Prog").textContent = fmtKm(km) + " / " + fmtKm(target) + " km";
+    $("r1Bar").style.width = Math.min(100, km / target * 100) + "%";
+    $("r1Sisa").textContent = sisa > 0 ? "kurang " + fmtKm(sisa) + " km" : "target tercapai ✓";
+
+    // estimasi modal untuk sisa km (asumsi harga per km sama)
+    var estWrap = $("r1EstWrap");
+    if (sisa > 0) {
+      $("r1EstKm").textContent = fmtKm(sisa);
+      $("r1EstVal").textContent = fmtRp(potonganOf(harga / km * sisa, pct));
+      estWrap.hidden = false;
+    } else estWrap.hidden = true;
+
+    // insentif bila perjalanan sendiri melewati target
+    var insWrap = $("r1InsWrap");
+    var insKm = Math.max(0, km - target);
+    if (insKm > 0) {
+      var cat = classifyStart(t1.waktu, t1.libur);
+      var rate = cat === "sibuk" ? settings.tarifSibuk : settings.tarifReguler;
+      $("r1InsDetail").textContent = "(" + fmtKm(insKm) + " km " + (cat === "sibuk" ? "jam sibuk" : "jam reguler") + " × " + fmtRp(rate) + ")";
+      $("r1InsVal").textContent = "+ " + fmtRp(insKm * rate);
+      insWrap.hidden = false;
+    } else insWrap.hidden = true;
+  }
+
+  // ---------- render: tab program ----------
+  function renderProgram() {
+    var res = computeProgram(trips, settings);
+    var target = settings.target;
+
+    $("pKm").textContent = fmtKm(res.totalKm) + " / " + fmtKm(target) + " km";
+    $("pBar").style.width = Math.min(100, res.totalKm / target * 100) + "%";
+    var st = $("pStatus");
+    if (res.tercapai) {
+      st.textContent = "Tercapai ✓"; st.className = "chip ok";
+      $("pSisa").textContent = "kelebihan " + fmtKm(res.totalKm - target) + " km → insentif";
+    } else {
+      st.textContent = "Belum tercapai"; st.className = "chip wait";
+      $("pSisa").textContent = "kurang " + fmtKm(res.sisaKm) + " km lagi";
+    }
+    $("sKotor").textContent = nfID.format(Math.round(res.kotor));
+    $("sPotongan").textContent = "-" + nfID.format(Math.round(res.potongan));
+    $("sBersih").textContent = nfID.format(Math.round(res.bersih));
+    document.querySelectorAll(".pTarget").forEach(function (el) { el.textContent = fmtKm(target) + " km"; });
+    document.querySelectorAll(".gpct").forEach(function (el) { el.textContent = fmtPct(settings.potongan); });
+    document.querySelectorAll(".ktTargetSpan").forEach(function (el) { el.textContent = fmtKm(target) + " km"; });
+    document.querySelectorAll(".ktTargetPlus").forEach(function (el) { el.textContent = fmtKm(target + 1); });
+    document.querySelectorAll(".ktPotonganSpan").forEach(function (el) { el.textContent = fmtPct(settings.potongan); });
+    document.querySelectorAll(".ktRegulerSpan").forEach(function (el) { el.textContent = fmtRp(settings.tarifReguler); });
+    document.querySelectorAll(".ktSibukSpan").forEach(function (el) { el.textContent = fmtRp(settings.tarifSibuk); });
+    $("headTarget").textContent = fmtKm(target) + " km";
+    $("headPot").textContent = fmtPct(settings.potongan);
+
+    // kartu insentif
+    var iw = $("insWrap");
+    if (res.totalKm > target) {
+      iw.hidden = false;
+      $("insHint").hidden = true;
+      $("insSibukCalc").textContent = fmtKm(res.insSibuk) + " km × " + fmtRp(settings.tarifSibuk) + "/km";
+      $("insRegulerCalc").textContent = fmtKm(res.insReguler) + " km × " + fmtRp(settings.tarifReguler) + "/km";
+      $("insSibukVal").textContent = fmtRp(res.insSibuk * settings.tarifSibuk);
+      $("insRegulerVal").textContent = fmtRp(res.insReguler * settings.tarifReguler);
+      $("insTotal").textContent = fmtRp(res.insentif);
+    } else {
+      iw.hidden = true;
+      $("insHint").hidden = false;
+      $("insHintText").textContent = fmtKm(res.sisaKm);
+    }
+
+    // daftar perjalanan
+    var list = $("tripList");
+    list.innerHTML = "";
+    $("tripCount").textContent = String(trips.length);
+    if (!res.detail.length) {
+      list.innerHTML = '<div class="empty">Belum ada perjalanan. Simpan lewat form di atas atau tab Perjalanan.</div>';
+    } else {
+      res.detail.forEach(function (t) {
+        var div = document.createElement("div");
+        div.className = "trip";
+        var chip = "";
+        if (t.insKm > 0) {
+          chip = '<div style="margin-top:6px"><span class="chip ' + (t.cat === "sibuk" ? "sibuk" : "reguler") + '">' +
+            (t.cat === "sibuk" ? "Jam sibuk" : "Jam reguler") + " • +" + fmtKm(t.insKm) + " km insentif</span></div>";
+        }
+        var nowChip = t.tipe === "now" ? ' <span class="chip now">Order Now</span>' : "";
+        var biayaLine = t.biaya > 0
+          ? '<div class="trip-sub">Biaya: <b style="color:var(--danger)">- ' + fmtRp(t.biaya) + "</b> • Sisa: <b>" + fmtRp(t.sisa) + "</b></div>"
+          : "";
+        div.innerHTML =
+          '<div class="trip-top"><b>' + fmtWaktu(t.waktu) + nowChip + "</b>" +
+          '<button class="del" data-del="' + (t.id || "") + '" aria-label="Hapus perjalanan">✕</button></div>' +
+          '<div class="trip-sub"><b>' + fmtKm(t.km) + " km</b> • Harga <b>" + fmtRp(t.harga) + "</b></div>" +
+          '<div class="trip-sub">Potongan: <b style="color:var(--danger)">- ' + fmtRp(t.pot) + "</b> • Bersih: <b style=\"color:var(--ok)\">" + fmtRp(t.bersih) + "</b></div>" +
+          biayaLine + chip;
+        list.appendChild(div);
+      });
+    }
+
+    // ringkasan
+    $("gKotor").textContent = fmtRp(res.kotor);
+    $("gPotongan").textContent = "- " + fmtRp(res.potongan);
+    $("gBersih").textContent = fmtRp(res.bersihNormal);
+    $("gNowRow").hidden = res.bersihOrderNow <= 0;
+    $("gBersihNow").textContent = fmtRp(res.bersihOrderNow);
+    $("gPotNowRow").hidden = res.potonganOrderNow <= 0;
+    $("gPotonganNow").textContent = "- " + fmtRp(res.potonganOrderNow);
+    $("gInsentif").textContent = "+ " + fmtRp(res.insentif);
+    $("gBiaya").textContent = "- " + fmtRp(res.biaya);
+    $("gBiayaDetail").textContent = "eToll " + fmtRp(res.biayaEtoll) + " + Charging " + fmtRp(res.biayaCharging) + " + Saku " + fmtRp(res.biayaKonsumsi) + " (total " + trips.length + " perjalanan)";
+    $("gDiterima").textContent = res.diterima < 0 ? "- " + fmtRp(-res.diterima) : fmtRp(res.diterima);
+  }
+
+  function render() { renderTab1(); renderProgram(); }
+
+  // ---------- aksi ----------
+  function addTripFrom(src) {
+    if (!(src.harga > 0) || !(src.km > 0)) {
+      toast("Isi harga dan jarak perjalanan dulu");
+      return false;
+    }
+    trips.push({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      harga: src.harga,
+      km: src.km,
+      waktu: src.waktu || dateToLocal(new Date()),
+      libur: !!src.libur,
+      cat: src.cat || "auto",
+      tipe: src.tipe === "now" ? "now" : "normal",
+      etoll: src.etoll || 0,
+      charging: src.charging || 0,
+      konsumsi: src.konsumsi || 0
+    });
+    saveJSON(LS.trips, trips);
+    render();
+    return true;
+  }
+
+  $("btnAdd1").addEventListener("click", function () {
+    if (addTripFrom(t1)) toast("✓ Perjalanan ditambahkan ke Program");
+  });
+  $("btnAdd2").addEventListener("click", function () {
+    if (addTripFrom(t2)) toast("✓ Perjalanan disimpan");
+  });
+
+  $("tripList").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-del]");
+    if (!b) return;
+    var id = b.getAttribute("data-del");
+    trips = trips.filter(function (t) { return t.id !== id; });
+    saveJSON(LS.trips, trips);
+    render();
+  });
+
+  $("btnResetTrips").addEventListener("click", function () {
+    if (!trips.length) { toast("Daftar perjalanan sudah kosong"); return; }
+    if (confirm("Hapus semua perjalanan dari program ini?")) {
+      trips = [];
+      saveJSON(LS.trips, trips);
+      render();
+      toast("Daftar perjalanan dikosongkan");
+    }
+  });
+
+  $("btnWipe").addEventListener("click", function () {
+    if (!confirm("Hapus SEMUA data (perjalanan, biaya, pengaturan)?")) return;
+    try { localStorage.removeItem(LS.trips); localStorage.removeItem(LS.settings); } catch (e) {}
+    trips = [];
+    settings = Object.assign({}, DEFAULTS);
+    t1 = { harga: 0, km: 0, waktu: dateToLocal(new Date()), libur: false, tipe: "normal", etoll: 0, charging: 0, konsumsi: 0 };
+    t2 = { harga: 0, km: 0, waktu: dateToLocal(new Date()), libur: false, cat: "auto", tipe: "normal", etoll: 0, charging: 0, konsumsi: 0 };
+    setCurrency($("inFare1"), 0); $("inKm1").value = ""; $("selTipe1").value = "normal";
+    setCurrency($("inEtoll1"), 0); setCurrency($("inCharging1"), 0); setCurrency($("inKonsumsi1"), 0);
+    setCurrency($("inFare2"), 0); $("inKm2").value = ""; $("selTipe2").value = "normal";
+    setCurrency($("inEtoll2"), 0); setCurrency($("inCharging2"), 0); setCurrency($("inKonsumsi2"), 0);
+    loadSettingsInputs();
+    initTimeInputs();
+    render();
+    toast("Semua data dihapus");
+  });
+
+  // ---------- wiring input tab 1 ----------
+  attachCurrency($("inFare1"), function (n) { t1.harga = n; });
+  attachKm($("inKm1"), function (n) { t1.km = n; });
+  $("inTime1").addEventListener("input", function () { t1.waktu = $("inTime1").value; render(); });
+  $("inLibur1").addEventListener("change", function (e) { t1.libur = e.target.checked; render(); });
+  $("selTipe1").addEventListener("change", function (e) { t1.tipe = e.target.value; render(); });
+  attachCurrency($("inEtoll1"), function (n) { t1.etoll = n; });
+  attachCurrency($("inCharging1"), function (n) { t1.charging = n; });
+  attachCurrency($("inKonsumsi1"), function (n) { t1.konsumsi = n; });
+  $("exBtn").addEventListener("click", function () {
+    t1.harga = 930000; t1.km = 180; t1.libur = false;
+    var d = new Date(); d.setHours(8, 0, 0, 0);
+    t1.waktu = dateToLocal(d);
+    setCurrency($("inFare1"), 930000);
+    $("inKm1").value = "180";
+    $("inTime1").value = t1.waktu;
+    $("inLibur1").checked = false;
+    render();
+    toast("Contoh diisi: 180 km @ Rp 930.000");
+  });
+
+  // ---------- wiring input tab 2 ----------
+  attachCurrency($("inFare2"), function (n) { t2.harga = n; });
+  attachKm($("inKm2"), function (n) { t2.km = n; });
+  $("inTime2").addEventListener("input", function () { t2.waktu = $("inTime2").value; render(); });
+  $("inLibur2").addEventListener("change", function (e) { t2.libur = e.target.checked; render(); });
+  $("selCat2").addEventListener("change", function (e) { t2.cat = e.target.value; });
+  $("selTipe2").addEventListener("change", function (e) { t2.tipe = e.target.value; render(); });
+  attachCurrency($("inEtoll2"), function (n) { t2.etoll = n; });
+  attachCurrency($("inCharging2"), function (n) { t2.charging = n; });
+  attachCurrency($("inKonsumsi2"), function (n) { t2.konsumsi = n; });
+
+  // ---------- pengaturan ----------
+  function loadSettingsInputs() {
+    $("setTarget").value = String(settings.target);
+    $("setPotongan").value = String(settings.potongan).replace(".", ",");
+    setCurrency($("setTarifReguler"), settings.tarifReguler);
+    setCurrency($("setTarifSibuk"), settings.tarifSibuk);
+  }
+  $("setTarget").addEventListener("change", function () {
+    var v = parseDigits($("setTarget").value);
+    if (v > 0) { settings.target = v; saveJSON(LS.settings, settings); render(); }
+  });
+  $("setPotongan").addEventListener("change", function () {
+    var v = parseFloat($("setPotongan").value.replace(",", "."));
+    if (!isNaN(v) && v >= 0 && v <= 100) { settings.potongan = v; saveJSON(LS.settings, settings); render(); }
+  });
+  attachCurrency($("setTarifReguler"), function (n) { settings.tarifReguler = n; saveJSON(LS.settings, settings); });
+  attachCurrency($("setTarifSibuk"), function (n) { settings.tarifSibuk = n; saveJSON(LS.settings, settings); });
+  $("btnResetSet").addEventListener("click", function () {
+    settings = Object.assign({}, DEFAULTS);
+    saveJSON(LS.settings, settings);
+    loadSettingsInputs();
+    render();
+    toast("Pengaturan kembali ke default");
+  });
+
+  // ---------- tab switching ----------
+  document.querySelectorAll(".tabbar button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tabbar button").forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.classList.toggle("active", p.id === b.dataset.tab);
+      });
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  // ---------- PWA install ----------
+  var deferredPrompt = null;
+  function showInstallButtons(show) {
+    ["btnInstall", "btnInstall2"].forEach(function (id) { $(id).hidden = !show; });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallButtons(true);
+  });
+  window.addEventListener("appinstalled", function () {
+    showInstallButtons(false);
+    var h = $("installHint");
+    if (h) h.innerHTML = "<b>Aplikasi terpasang ✓</b> Buka dari layar utama / daftar aplikasi.";
+  });
+  ["btnInstall", "btnInstall2"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (c) {
+        if (c && c.outcome === "accepted") toast("Aplikasi dipasang. Terima kasih!");
+        deferredPrompt = null;
+        showInstallButtons(false);
+      });
+    });
+  });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent || "") && !window.navigator.standalone) {
+    $("iosHint").hidden = false;
+  }
+
+  // ---------- service worker ----------
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  }
+
+  // ---------- init ----------
+  function initTimeInputs() {
+    var now = dateToLocal(new Date());
+    t1.waktu = now; t2.waktu = now;
+    $("inTime1").value = now;
+    $("inTime2").value = now;
+  }
+  initTimeInputs();
+  loadSettingsInputs();
+  render();
+})(); }
+</script>
+</body>
+</html>
