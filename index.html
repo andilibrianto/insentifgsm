@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Kalkulator PWA insentif program 350 km: potongan 58,2% per perjalanan, sisa km, insentif km berlebih (jam reguler & jam sibuk), plus eToll, charging, dan uang saku.">
+<meta name="description" content="Kalkulator PWA insentif program 350 km: potongan 58,2% per perjalanan, sisa km, insentif km berlebih (jam reguler & jam sibuk), batas bersih Rp 1.050.000 (kelebihan dipotong), plus eToll, charging, dan uang saku.">
 <meta name="theme-color" content="#4f46e5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -277,6 +277,7 @@ table.simple td b{white-space:nowrap}
           <div><div class="k">Potongan (Rp)</div><div class="v neg" id="sPotongan">0</div></div>
           <div><div class="k">Bersih (Rp)</div><div class="v pos" id="sBersih">0</div></div>
         </div>
+        <div class="summary-detail" id="pBatasInfo" style="margin-top:8px"></div>
       </div>
 
       <div class="card">
@@ -365,15 +366,16 @@ table.simple td b{white-space:nowrap}
         <div class="summary-row"><span>Bersih perjalanan (Order Normal)</span><span id="gBersih">Rp 0</span></div>
         <div class="summary-row" id="gNowRow" hidden><span>Bersih Order Now <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(tidak dihitung)</em></span><span style="color:var(--muted)" id="gBersihNow">Rp 0</span></div>
         <div class="summary-row" id="gPotNowRow" hidden><span>Potongan Order Now <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(ikut dihitung)</em></span><span class="neg" id="gPotonganNow">- Rp 0</span></div>
+        <div class="summary-row" id="gKelebihanRow" hidden><span>Kelebihan bersih di atas <span class="gBatas">Rp 1.050.000</span> <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(dipotong)</em></span><span class="neg" id="gKelebihan">- Rp 0</span></div>
         <div class="summary-row"><span>Insentif km berlebih</span><span class="pos" id="gInsentif">+ Rp 0</span></div>
         <div class="summary-row"><span>Biaya operasional</span><span class="neg" id="gBiaya">- Rp 0</span></div>
         <div class="summary-detail" id="gBiayaDetail">eToll Rp 0 + Charging Rp 0 + Saku Rp 0</div>
         <div class="big-receive">
           <div class="result-head">Estimasi diterima</div>
           <div class="money-big" id="gDiterima">Rp 0</div>
-          <div style="font-size:.72rem;margin-top:4px;opacity:.9">= bersih order normal + insentif − biaya operasional − potongan order now</div>
+          <div style="font-size:.72rem;margin-top:4px;opacity:.9">= bersih order normal + insentif − biaya operasional − potongan order now − kelebihan bersih</div>
         </div>
-        <div class="note">Biaya operasional (eToll, charging, uang saku) diisi <b>per perjalanan</b> pada form tambah perjalanan. Perjalanan bertipe <b>Order Now</b>: <b>bersih tidak dihitung</b> ke dalam Estimasi Diterima, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres &amp; insentif.</div>
+        <div class="note">Biaya operasional (eToll, charging, uang saku) diisi <b>per perjalanan</b> pada form tambah perjalanan. Perjalanan bertipe <b>Order Now</b>: <b>bersih tidak dihitung</b> ke dalam Estimasi Diterima, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres &amp; insentif. Bersih dihitung maksimal <b class="gBatas">Rp 1.050.000</b> — <b>kelebihan di atas batas dipotong</b> dari Estimasi Diterima.</div>
       </div>
 
     </section>
@@ -398,6 +400,7 @@ table.simple td b{white-space:nowrap}
         <div class="rrow"><span>Potongan per perjalanan (modal)</span><b id="ktPotongan">58,2%</b></div>
         <div class="rrow"><span>Insentif km berlebih — jam reguler</span><b id="ktReguler">Rp 2.400/km</b></div>
         <div class="rrow"><span>Insentif km berlebih — jam sibuk</span><b id="ktSibuk">Rp 4.700/km</b></div>
+        <div class="rrow"><span>Batas bersih (kelebihan dipotong)</span><b id="ktBatas">Rp 1.050.000</b></div>
         <div class="note">
           <b>Cara kerja:</b>
           <ol style="margin:6px 0 0 18px">
@@ -406,6 +409,7 @@ table.simple td b{white-space:nowrap}
             <li>Km ke-<b><span class="ktTargetPlus">351</span></b> dan seterusnya (melebihi target) dihitung sebagai <b>km insentif</b>: km pada jam reguler = <b><span class="ktRegulerSpan">Rp 2.400</span>/km</b>, km pada jam sibuk = <b><span class="ktSibukSpan">Rp 4.700</span>/km</b>.</li>
             <li>Kategori jam diambil dari <b>jam mulai perjalanan</b> (bisa dipaksa lewat pilihan kategori).</li>
             <li><b>Order Now</b>: bersih perjalanan <b>tidak dihitung</b> ke dalam <b>Estimasi Diterima</b>, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres program &amp; insentif. Biaya operasional diisi per perjalanan.</li>
+            <li><b>Batas bersih</b>: bersih dihitung maksimal <b><span class="ktBatasSpan">Rp 1.050.000</span></b> — kelebihan bersih di atas batas <b>dipotong</b> dan tercatat sebagai pengurang pada <b>Estimasi Diterima</b>.</li>
           </ol>
         </div>
       </div>
@@ -435,7 +439,11 @@ table.simple td b{white-space:nowrap}
             <input type="text" id="setTarifSibuk" inputmode="numeric" autocomplete="off">
           </div>
         </div>
-        <button class="btn secondary" id="btnResetSet" type="button">Kembalikan ke Default (350 km • 58,2% • 2.400 • 4.700)</button>
+        <div class="field">
+          <label for="setBatasBersih">Batas bersih program (Rp, 0 = tanpa batas)</label>
+          <input type="text" id="setBatasBersih" inputmode="numeric" autocomplete="off">
+        </div>
+        <button class="btn secondary" id="btnResetSet" type="button">Kembalikan ke Default (350 km • 58,2% • 2.400 • 4.700 • 1.050.000)</button>
       </div>
 
       <div class="card">
@@ -489,7 +497,7 @@ table.simple td b{white-space:nowrap}
 "use strict";
 
 // ---- Konstanta default program ----
-var DEFAULTS = { target: 350, potongan: 58.2, tarifReguler: 2400, tarifSibuk: 4700 };
+var DEFAULTS = { target: 350, potongan: 58.2, tarifReguler: 2400, tarifSibuk: 4700, batasBersih: 1050000 };
 
 // Jendela jam sibuk dalam menit: weekday 06.00-09.59 & 16.00-19.59, weekend/libur 13.00-21.59
 var WINDOWS = {
@@ -578,6 +586,8 @@ function biayaOf(t) {
 // dan tipe order ("normal" | "now").
 // Estimasi diterima = bersih perjalanan Order Normal + insentif − total biaya operasional − potongan perjalanan Order Now.
 // Bersih perjalanan Order Now TIDAK dihitung, tetapi potongan (modal)-nya tetap dihitung.
+// Bersih dihitung maksimal settings.batasBersih (default 1.050.000, 0 = tanpa batas) —
+// kelebihan bersih di atas batas dipotong dan tercatat sebagai pengurang pada estimasi diterima.
 function computeProgram(trips, settings) {
   var target = settings.target, pct = settings.potongan;
   var sorted = trips.map(function (t, i) { return { t: normalizeTrip(t), i: i }; }).sort(function (a, b) {
@@ -617,6 +627,8 @@ function computeProgram(trips, settings) {
   });
   var insentif = insSibuk * settings.tarifSibuk + insReguler * settings.tarifReguler;
   var biaya = biayaEtoll + biayaCharging + biayaKonsumsi;
+  var batasBersih = Number(settings.batasBersih) || 0;
+  var kelebihanBersih = batasBersih > 0 ? Math.max(0, (kotor - potongan) - batasBersih) : 0;
   return {
     totalKm: cum,
     sisaKm: Math.max(0, target - cum),
@@ -634,7 +646,9 @@ function computeProgram(trips, settings) {
     biayaEtoll: biayaEtoll,
     biayaCharging: biayaCharging,
     biayaKonsumsi: biayaKonsumsi,
-    diterima: bersihNormal + insentif - biaya - potonganOrderNow,
+    batasBersih: batasBersih,
+    kelebihanBersih: kelebihanBersih,
+    diterima: bersihNormal + insentif - biaya - potonganOrderNow - kelebihanBersih,
     detail: detail
   };
 }
@@ -747,6 +761,7 @@ if (typeof document !== "undefined") { (function () {
   function renderProgram() {
     var res = computeProgram(trips, settings);
     var target = settings.target;
+    var batasTxt = settings.batasBersih > 0 ? fmtRp(settings.batasBersih) : "tanpa batas";
 
     $("pKm").textContent = fmtKm(res.totalKm) + " / " + fmtKm(target) + " km";
     $("pBar").style.width = Math.min(100, res.totalKm / target * 100) + "%";
@@ -761,6 +776,20 @@ if (typeof document !== "undefined") { (function () {
     $("sKotor").textContent = nfID.format(Math.round(res.kotor));
     $("sPotongan").textContent = "-" + nfID.format(Math.round(res.potongan));
     $("sBersih").textContent = nfID.format(Math.round(res.bersih));
+    var bi = $("pBatasInfo");
+    if (res.kelebihanBersih > 0) {
+      bi.textContent = "⚠ Bersih " + fmtRp(res.bersih) + " melebihi batas " + batasTxt + " — kelebihan " + fmtRp(res.kelebihanBersih) + " dipotong dari Estimasi Diterima.";
+      bi.style.color = "var(--danger)";
+      bi.style.fontWeight = "700";
+    } else if (res.batasBersih > 0) {
+      bi.textContent = "Bersih dihitung maksimal " + batasTxt + " — kelebihan di atas batas dipotong dari Estimasi Diterima.";
+      bi.style.color = "";
+      bi.style.fontWeight = "";
+    } else {
+      bi.textContent = "";
+      bi.style.color = "";
+      bi.style.fontWeight = "";
+    }
     document.querySelectorAll(".pTarget").forEach(function (el) { el.textContent = fmtKm(target) + " km"; });
     document.querySelectorAll(".gpct").forEach(function (el) { el.textContent = fmtPct(settings.potongan); });
     document.querySelectorAll(".ktTargetSpan").forEach(function (el) { el.textContent = fmtKm(target) + " km"; });
@@ -768,6 +797,8 @@ if (typeof document !== "undefined") { (function () {
     document.querySelectorAll(".ktPotonganSpan").forEach(function (el) { el.textContent = fmtPct(settings.potongan); });
     document.querySelectorAll(".ktRegulerSpan").forEach(function (el) { el.textContent = fmtRp(settings.tarifReguler); });
     document.querySelectorAll(".ktSibukSpan").forEach(function (el) { el.textContent = fmtRp(settings.tarifSibuk); });
+    document.querySelectorAll(".ktBatasSpan, .gBatas").forEach(function (el) { el.textContent = batasTxt; });
+    $("ktBatas").textContent = batasTxt;
     $("headTarget").textContent = fmtKm(target) + " km";
     $("headPot").textContent = fmtPct(settings.potongan);
 
@@ -824,6 +855,8 @@ if (typeof document !== "undefined") { (function () {
     $("gBersihNow").textContent = fmtRp(res.bersihOrderNow);
     $("gPotNowRow").hidden = res.potonganOrderNow <= 0;
     $("gPotonganNow").textContent = "- " + fmtRp(res.potonganOrderNow);
+    $("gKelebihanRow").hidden = res.kelebihanBersih <= 0;
+    $("gKelebihan").textContent = "- " + fmtRp(res.kelebihanBersih);
     $("gInsentif").textContent = "+ " + fmtRp(res.insentif);
     $("gBiaya").textContent = "- " + fmtRp(res.biaya);
     $("gBiayaDetail").textContent = "eToll " + fmtRp(res.biayaEtoll) + " + Charging " + fmtRp(res.biayaCharging) + " + Saku " + fmtRp(res.biayaKonsumsi) + " (total " + trips.length + " perjalanan)";
@@ -936,6 +969,7 @@ if (typeof document !== "undefined") { (function () {
     $("setPotongan").value = String(settings.potongan).replace(".", ",");
     setCurrency($("setTarifReguler"), settings.tarifReguler);
     setCurrency($("setTarifSibuk"), settings.tarifSibuk);
+    setCurrency($("setBatasBersih"), settings.batasBersih);
   }
   $("setTarget").addEventListener("change", function () {
     var v = parseDigits($("setTarget").value);
@@ -947,6 +981,7 @@ if (typeof document !== "undefined") { (function () {
   });
   attachCurrency($("setTarifReguler"), function (n) { settings.tarifReguler = n; saveJSON(LS.settings, settings); });
   attachCurrency($("setTarifSibuk"), function (n) { settings.tarifSibuk = n; saveJSON(LS.settings, settings); });
+  attachCurrency($("setBatasBersih"), function (n) { settings.batasBersih = n; saveJSON(LS.settings, settings); });
   $("btnResetSet").addEventListener("click", function () {
     settings = Object.assign({}, DEFAULTS);
     saveJSON(LS.settings, settings);
