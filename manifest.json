@@ -1,6 +1,6 @@
 {
-  "name": "Kalkulator Insentif 350 KM",
-  "short_name": "Insentif 350",
+  "name": "Kalkulator GreenSM",
+  "short_name": "Program Insentif",
   "description": "Kalkulator insentif program 350 km: potongan 58,2% per perjalanan, sisa km, insentif km berlebih jam reguler & jam sibuk, plus eToll, charging, dan uang saku.",
   "lang": "id",
   "start_url": "./index.html",
