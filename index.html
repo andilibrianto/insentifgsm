@@ -258,7 +258,8 @@ table.simple td b{white-space:nowrap}
           <div class="rrow" id="r1TipRow" hidden><span>Tip perjalanan <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(masuk penuh)</em></span><b id="r1TipVal" style="color:var(--ok)">—</b></div>
           <div class="rrow" id="r1BiayaRow" hidden><span>Biaya operasional perjalanan</span><b id="r1BiayaVal" style="color:var(--danger)">—</b></div>
           <div class="rrow" id="r1NetAfterRow" hidden><span>Bersih + promo + tip setelah biaya</span><b id="r1NetAfterVal" style="color:var(--ok)">—</b></div>
-          <div id="r1NowNote" class="note warn" hidden><b>Green Now / Green Tour</b> — bersih perjalanan ini <b>tidak dihitung</b> ke Estimasi Diterima di tab Program, tetapi <b>potongan (modal) tetap dihitung</b> (km tetap dihitung untuk progres &amp; insentif).</div>
+          <div class="rrow" id="r1NilaiRow" hidden><span>Nilai Green Now / Green Tour <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(harga − <span class="gpct">58,2%</span> + promo + biaya)</em></span><b id="r1NilaiVal" style="color:var(--ok)">—</b></div>
+          <div id="r1NowNote" class="note warn" hidden><b>Green Now / Green Tour</b> — nilai perjalanan = <b>harga − <span class="gpct">58,2%</span> + promo + biaya operasional</b> (baris Nilai Green Now / Green Tour) dan <b>tidak dihitung</b> ke Estimasi Diterima di tab Program, tetapi <b>potongan (modal) tetap dihitung</b> (km tetap dihitung untuk progres &amp; insentif).</div>
           <div class="rrow" id="r1InsWrap" hidden><span>Estimasi insentif km berlebih <span id="r1InsDetail"></span></span><b id="r1InsVal" style="color:var(--ok)">—</b></div>
           <div class="progress-label"><span id="r1Prog">—</span><span id="r1Sisa" style="text-align:right"></span></div>
           <div class="bar"><div id="r1Bar"></div></div>
@@ -388,7 +389,7 @@ table.simple td b{white-space:nowrap}
         <div class="summary-row"><span>Bersih perjalanan (Green Car)</span><span id="gBersih">Rp 0</span></div>
         <div class="summary-row" id="gPromoRow" hidden><span>Promo / potongan harga <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(masuk penuh)</em></span><span class="pos" id="gPromo">+ Rp 0</span></div>
         <div class="summary-row" id="gTipRow" hidden><span>Tip perjalanan <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(masuk penuh)</em></span><span class="pos" id="gTip">+ Rp 0</span></div>
-        <div class="summary-row" id="gNowRow" hidden><span>Bersih Green Now / Green Tour <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(tidak dihitung)</em></span><span style="color:var(--muted)" id="gBersihNow">Rp 0</span></div>
+        <div class="summary-row" id="gNowRow" hidden><span>Nilai Green Now / Green Tour <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(harga − <span class="gpct">58,2%</span> + promo + biaya — tidak dihitung)</em></span><span style="color:var(--muted)" id="gBersihNow">Rp 0</span></div>
         <div class="summary-row" id="gPotNowRow" hidden><span>Potongan Green Now / Green Tour <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(ikut dihitung)</em></span><span class="neg" id="gPotonganNow">- Rp 0</span></div>
         <div class="summary-row" id="gKelebihanRow" hidden><span>Kelebihan bersih di atas <span class="gBatas">Rp 1.050.000</span> <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(dipotong)</em></span><span class="neg" id="gKelebihan">- Rp 0</span></div>
         <div class="summary-row" id="gKurangRow" hidden><span>Kekurangan bersih terhadap <span class="gBatas">Rp 1.050.000</span> <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(ditambahkan)</em></span><span class="pos" id="gKurang">+ Rp 0</span></div>
@@ -400,7 +401,7 @@ table.simple td b{white-space:nowrap}
           <div class="money-big" id="gDiterima">Rp 0</div>
           <div style="font-size:.72rem;margin-top:4px;opacity:.9">= bersih Green Car + promo + tip + insentif − biaya operasional − potongan Green Now / Green Tour ± selisih batas bersih</div>
         </div>
-        <div class="note">Biaya operasional (eToll, charging, uang saku) diisi <b>per perjalanan</b> pada form tambah perjalanan. Perjalanan bertipe <b>Green Now / Green Tour</b>: <b>bersih tidak dihitung</b> ke dalam Estimasi Diterima, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres &amp; insentif. Promo / potongan harga <b>masuk penuh</b> ke Estimasi Diterima (tidak dipotong) dan <b>tidak dihitung</b> dalam pendapatan bersih / batas program. Tip per perjalanan <b>masuk penuh</b> ke Estimasi Diterima (tidak dipotong) dan tidak dihitung dalam batas bersih. Bersih disesuaikan ke <b class="gBatas">Rp 1.050.000</b> — <b>kelebihan di atas batas dipotong</b>, <b>kekurangan terhadap batas ditambahkan</b> ke Estimasi Diterima. Penyesuaian selisih <b>mulai dihitung saat total km melewati target</b> (km ke-<span class="ktTargetPlus">351</span> ke atas).</div>
+        <div class="note">Biaya operasional (eToll, charging, uang saku) diisi <b>per perjalanan</b> pada form tambah perjalanan. Perjalanan bertipe <b>Green Now / Green Tour</b>: nilai = <b>harga − <span class="gpct">58,2%</span> + promo + biaya operasional</b> (baris Nilai Green Now / Green Tour) namun <b>tidak dihitung</b> ke dalam Estimasi Diterima; yang tetap dihitung adalah <b>potongan (modal)</b>-nya; km tetap dihitung untuk progres &amp; insentif. Promo / potongan harga <b>masuk penuh</b> ke Estimasi Diterima (tidak dipotong) dan <b>tidak dihitung</b> dalam pendapatan bersih / batas program. Tip per perjalanan <b>masuk penuh</b> ke Estimasi Diterima (tidak dipotong) dan tidak dihitung dalam batas bersih. Bersih disesuaikan ke <b class="gBatas">Rp 1.050.000</b> — <b>kelebihan di atas batas dipotong</b>, <b>kekurangan terhadap batas ditambahkan</b> ke Estimasi Diterima. Penyesuaian selisih <b>mulai dihitung saat total km melewati target</b> (km ke-<span class="ktTargetPlus">351</span> ke atas).</div>
       </div>
 
     </section>
@@ -433,11 +434,10 @@ table.simple td b{white-space:nowrap}
             <li>Setiap perjalanan dipotong <b><span class="ktPotonganSpan">58,2%</span></b> dari harga (potongan inilah yang disebut "modal").</li>
             <li>Km ke-<b><span class="ktTargetPlus">351</span></b> dan seterusnya (melebihi target) dihitung sebagai <b>km insentif</b>: km pada jam reguler = <b><span class="ktRegulerSpan">Rp 2.400</span>/km</b>, km pada jam sibuk = <b><span class="ktSibukSpan">Rp 4.700</span>/km</b>.</li>
             <li>Kategori jam diambil dari <b>jam mulai perjalanan</b> (bisa dipaksa lewat pilihan kategori).</li>
-            <li><b>Green Now / Green Tour</b>: bersih perjalanan <b>tidak dihitung</b> ke dalam <b>Estimasi Diterima</b>, tetapi <b>potongan (modal) tetap dihitung</b>; km tetap dihitung untuk progres program &amp; insentif. Biaya operasional diisi per perjalanan.</li>
+            <li><b>Green Now / Green Tour</b>: nilai perjalanan = <b>harga − <span class="ktPotonganSpan">58,2%</span> + promo + biaya operasional</b> — ditampilkan sebagai <b>Nilai Green Now / Green Tour</b> namun <b>tidak dihitung</b> ke dalam <b>Estimasi Diterima</b>; yang tetap dihitung adalah <b>potongan (modal)</b>-nya (pengurang); km tetap dihitung untuk progres program &amp; insentif.</li>
             <li><b>Promo / potongan harga</b>: diisi opsional per perjalanan. <b>Penghasilan kotor tetap harga asli</b> (tidak dikurangi promo) dan potongan <span class="ktPotonganSpan">58,2%</span> tetap dihitung dari harga asli; promo <b>tidak dihitung ke pendapatan bersih</b> — hanya <b>ditambahkan penuh ke Estimasi Diterima</b>; batas bersih <span class="ktBatasSpan">Rp 1.050.000</span> dihitung dari <b>pendapatan bersih tanpa promo</b>.</li>
             <li><b>Tip</b>: diisi opsional per perjalanan dan <b>masuk penuh</b> ke <b>Estimasi Diterima</b> — tidak dipotong <span class="ktPotonganSpan">58,2%</span> dan tidak dihitung dalam batas bersih <span class="ktBatasSpan">Rp 1.050.000</span>.</li>
             <li><b>Batas bersih</b>: bersih disesuaikan ke <b><span class="ktBatasSpan">Rp 1.050.000</span></b> — kelebihan di atas batas <b>dipotong</b> (pengurang) dan kekurangan terhadap batas <b>ditambahkan</b> (penambah) pada <b>Estimasi Diterima</b>; penyesuaian <b>mulai dihitung saat total km melewati target</b> (km ke-<span class="ktTargetPlus">351</span> ke atas).</li>
-            <li>Selagi bisa <b> KERJA CERDAS</b> ngapain harus <b>KERJA KERAS</b></li>
           </ol>
         </div>
       </div>
@@ -615,7 +615,8 @@ function biayaOf(t) {
 // trips: tiap item boleh punya biaya per perjalanan (etoll/charging/konsumsi)
 // dan tipe order ("normal" | "now").
 // Estimasi diterima = bersih perjalanan Green Car + promo + tip + insentif − total biaya operasional − potongan perjalanan Green Now / Green Tour.
-// Bersih perjalanan Green Now / Green Tour TIDAK dihitung, tetapi potongan (modal)-nya tetap dihitung.
+// Nilai Green Now / Green Tour = harga − potongan + promo + biaya operasional — ditampilkan tetapi TIDAK dihitung ke Estimasi Diterima;
+// potongan (modal) Green Now / Green Tour tetap dihitung (pengurang).
 // Promo/potongan harga per perjalanan TIDAK dihitung ke pendapatan bersih — hanya ditambahkan penuh ke Estimasi Diterima (batas dihitung dari bersih tanpa promo).
 // Tip per perjalanan masuk penuh (tidak dipotong) dan TIDAK dihitung dalam bersih/batas program.
 // Bersih disesuaikan ke settings.batasBersih (default 1.050.000, 0 = tanpa batas):
@@ -631,7 +632,7 @@ function computeProgram(trips, settings) {
     return a.i - b.i;
   });
   var cum = 0, kotor = 0, potongan = 0, insSibuk = 0, insReguler = 0;
-  var bersihNormal = 0, bersihOrderNow = 0, potonganOrderNow = 0, tipTotal = 0, promoTotal = 0;
+  var bersihNormal = 0, nilaiOrderNow = 0, potonganOrderNow = 0, tipTotal = 0, promoTotal = 0;
   var biayaEtoll = 0, biayaCharging = 0, biayaKonsumsi = 0;
   var detail = sorted.map(function (entry) {
     var t = entry.t;
@@ -648,7 +649,7 @@ function computeProgram(trips, settings) {
     biayaEtoll += t.etoll;
     biayaCharging += t.charging;
     biayaKonsumsi += t.konsumsi;
-    if (t.tipe === "now") { bersihOrderNow += harga - pot; potonganOrderNow += pot; } else bersihNormal += harga - pot;
+    if (t.tipe === "now") { nilaiOrderNow += harga - pot + t.promo + biayaT; potonganOrderNow += pot; } else bersihNormal += harga - pot;
     var insKm = insKmForTrip(start, cum, target);
     var cat = null;
     if (insKm > 0) {
@@ -658,6 +659,7 @@ function computeProgram(trips, settings) {
     return {
       id: t.id, harga: harga, km: km, waktu: t.waktu, libur: t.libur, tipe: t.tipe,
       pot: pot, bersih: harga - pot, biaya: biayaT, sisa: harga - pot + t.promo + t.tip - biayaT, promo: t.promo, tip: t.tip,
+      nilaiNow: t.tipe === "now" ? harga - pot + t.promo + biayaT : null,
       insKm: insKm, cat: cat
     };
   });
@@ -679,7 +681,7 @@ function computeProgram(trips, settings) {
     potongan: potongan,
     bersih: bersih,
     bersihNormal: bersihNormal,
-    bersihOrderNow: bersihOrderNow,
+    nilaiOrderNow: nilaiOrderNow,
     potonganOrderNow: potonganOrderNow,
     insSibuk: insSibuk,
     insReguler: insReguler,
@@ -781,6 +783,8 @@ if (typeof document !== "undefined") { (function () {
       $("r1NetAfterVal").textContent = fmtRp(bersih + (t1.promo || 0) + (t1.tip || 0) - biayaT);
     }
     $("r1NowNote").hidden = t1.tipe !== "now";
+    $("r1NilaiRow").hidden = t1.tipe !== "now";
+    if (t1.tipe === "now") $("r1NilaiVal").textContent = "+ " + fmtRp(bersih + (t1.promo || 0) + biayaT);
 
     var sisa = Math.max(0, target - km);
     $("r1Prog").textContent = fmtKm(km) + " / " + fmtKm(target) + " km";
@@ -897,12 +901,15 @@ if (typeof document !== "undefined") { (function () {
         var biayaLine = t.biaya > 0
           ? '<div class="trip-sub">Biaya: <b style="color:var(--danger)">- ' + fmtRp(t.biaya) + "</b> • Sisa: <b>" + fmtRp(t.sisa) + "</b></div>"
           : "";
+        var nilaiLine = t.tipe === "now"
+          ? '<div class="trip-sub">Nilai Green Now / Green Tour <em style="font-style:normal;font-size:.72rem;color:var(--muted)">(harga − ' + fmtPct(settings.potongan) + " + promo + biaya)</em>: <b style=\"color:var(--ok)\">+ " + fmtRp(t.nilaiNow) + "</b></div>"
+          : "";
         div.innerHTML =
           '<div class="trip-top"><b>' + fmtWaktu(t.waktu) + nowChip + "</b>" +
           '<button class="del" data-del="' + (t.id || "") + '" aria-label="Hapus perjalanan">✕</button></div>' +
           '<div class="trip-sub"><b>' + fmtKm(t.km) + " km</b> • Harga <b>" + fmtRp(t.harga) + "</b>" + promoTxt + tipTxt + "</div>" +
           '<div class="trip-sub">Potongan: <b style="color:var(--danger)">- ' + fmtRp(t.pot) + "</b> • Bersih: <b style=\"color:var(--ok)\">" + fmtRp(t.bersih) + "</b></div>" +
-          biayaLine + chip;
+          nilaiLine + biayaLine + chip;
         list.appendChild(div);
       });
     }
@@ -915,8 +922,8 @@ if (typeof document !== "undefined") { (function () {
     $("gPromo").textContent = "+ " + fmtRp(res.promoTotal);
     $("gTipRow").hidden = res.tipTotal <= 0;
     $("gTip").textContent = "+ " + fmtRp(res.tipTotal);
-    $("gNowRow").hidden = res.bersihOrderNow <= 0;
-    $("gBersihNow").textContent = fmtRp(res.bersihOrderNow);
+    $("gNowRow").hidden = res.nilaiOrderNow <= 0;
+    $("gBersihNow").textContent = fmtRp(res.nilaiOrderNow);
     $("gPotNowRow").hidden = res.potonganOrderNow <= 0;
     $("gPotonganNow").textContent = "- " + fmtRp(res.potonganOrderNow);
     $("gKelebihanRow").hidden = res.kelebihanBersih <= 0;
