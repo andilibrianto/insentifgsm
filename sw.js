@@ -1,5 +1,5 @@
 /* Service Worker — Kalkulator Insentif 350 KM */
-const CACHE_NAME = "insentif-350-v15";
+const CACHE_NAME = "insentif-350-v12";
 const ASSETS = [
   "./",
   "./index.html",
